@@ -6,33 +6,21 @@ Created on 14 Dec 2025
 https://fastapi.tiangolo.com/tutorial/testing/#extended-fastapi-app-file
 """
 
-import json
 import unittest
 from datetime import timedelta
-from pathlib import Path
 
 from mrcs_api.models.user import APIUser
 from mrcs_api.security.token import APIJWT
-from mrcs_api.test.test_helper import TestHelper
+from mrcs_control.test.db_test_case import DbTestCase
 from mrcs_core.security.token import TokenData
 
 
 # --------------------------------------------------------------------------------------------------------------------
 
-class TestToken(unittest.TestCase):
-
-    @classmethod
-    def setUpClass(cls):
-        TestHelper.dbSetup()
-
-
-    @classmethod
-    def tearDownClass(cls):
-        TestHelper.dbTeardown()
-
+class TestToken(DbTestCase):
 
     def test_construct(self):
-        user = self.__load_user('saved_user.json')
+        user = self.load_jsonable(APIUser, 'saved_user.json')
         delta = timedelta(hours=12)
         jwt = APIJWT.construct(user, delta)
 
@@ -42,7 +30,7 @@ class TestToken(unittest.TestCase):
 
 
     def test_fail(self):
-        user = self.__load_user('new_user.json')
+        user = self.load_jsonable(APIUser, 'new_user.json')
         delta = timedelta(hours=12)
 
         try:
@@ -52,7 +40,7 @@ class TestToken(unittest.TestCase):
 
 
     def test_encoded(self):
-        user = self.__load_user('saved_user.json')
+        user = self.load_jsonable(APIUser, 'saved_user.json')
         delta = timedelta(hours=12)
         jwt = APIJWT.construct(user, delta)
         encoded = jwt.encode()
@@ -62,7 +50,7 @@ class TestToken(unittest.TestCase):
 
 
     def test_decoded(self):
-        user = self.__load_user('saved_user.json')
+        user = self.load_jsonable(APIUser, 'saved_user.json')
         delta = timedelta(hours=12)
         jwt = APIJWT.construct(user, delta)
         encoded = jwt.encode()
@@ -70,17 +58,6 @@ class TestToken(unittest.TestCase):
 
         assert decoded.sub == user.uid
         assert decoded.scopes == {'OBSERVE', 'ALTER_LAYOUT', 'OPERATE_EQUIPMENT', 'MANAGE_USER_ACCOUNTS'}
-
-
-    # ----------------------------------------------------------------------------------------------------------------
-
-    @classmethod
-    def __load_user(cls, rel_filename):
-        abs_filename = Path(__file__).parent / 'data' / rel_filename
-        with open(abs_filename) as fp:
-            jdict = json.load(fp)
-
-        return APIUser.construct_from_jdict(jdict)
 
 
 if __name__ == "__main__":
