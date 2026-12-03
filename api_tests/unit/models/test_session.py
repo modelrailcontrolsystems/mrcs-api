@@ -7,26 +7,14 @@ https://fastapi.tiangolo.com/tutorial/testing/#extended-fastapi-app-file
 https://fastapi.tiangolo.com/tutorial/testing/#using-testclient
 """
 
-import unittest
-
 from mrcs_api.security.scope import Scope, ScopeDescription
-from mrcs_api.test.test_helper import TestHelper
+from mrcs_control.test.db_test_case import DbTestCase
 from mrcs_core.admin.user.user import UserRole
 
 
 # --------------------------------------------------------------------------------------------------------------------
 
-class TestSession(unittest.TestCase):
-
-    @classmethod
-    def setUpClass(cls):
-        TestHelper.dbSetup()
-
-
-    @classmethod
-    def tearDownClass(cls):
-        TestHelper.dbTeardown()
-
+class TestSession(DbTestCase):
 
     def test_list_scopes(self):
         scopes = list(Scope.keys())
