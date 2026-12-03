@@ -5,6 +5,7 @@ Created on 6 Dec 2025
 
 A structured representation of a user - received via the API
 """
+
 from typing import Self
 
 from pydantic import BaseModel
